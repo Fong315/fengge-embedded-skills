@@ -96,8 +96,16 @@ def validate():
     standalone = (ROOT / "dist" / "峰哥嵌入式答疑-通用导入版.md").read_text(encoding="utf-8")
     require(not re.search(r"\]\((?:references|agents)/", standalone), "Standalone document has unresolved references")
     require(standalone == (ROOT / "dist" / "fengge-embedded-chat-import.md").read_text(encoding="utf-8"), "Standalone download aliases differ")
+    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    for folder in (standard, wb):
+        require((folder / "LICENSE").read_text(encoding="utf-8") == license_text, "License mismatch")
+    require(standalone.endswith(license_text), "Missing license in chat import")
     print(f"PASS: portable skill, WorkBuddy manifest, references, archives, {manifest['source_url_count']} original URLs, standalone import")
 
 
 if __name__ == "__main__":
     validate()
+    import unittest
+    suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_packages.py")
+    if not suite.countTestCases() or not unittest.TextTestRunner().run(suite).wasSuccessful():
+        raise SystemExit("Package regression checks failed")

@@ -31,6 +31,17 @@ def write(path, text):
     path.write_text(text.rstrip() + "\n", encoding="utf-8")
 
 
+PACKAGE_FILES = ("LICENSE", "SKILL.md", "agents/openai.yaml", "references/mentor-guide.md", "references/resources.md")
+
+
+def add_file(archive, path, member):
+    # Keep local timestamps and permissions out of published artifacts.
+    info = zipfile.ZipInfo(member, date_time=(1980, 1, 1, 0, 0, 0))
+    info.create_system = 3
+    info.external_attr = 0o100644 << 16
+    archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+
+
 def build_variants(header, entry, interface, files):
     archive = ROOT / "dist" / VARIANT_ARCHIVE
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
@@ -60,7 +71,7 @@ def build_variants(header, entry, interface, files):
                 if relative.as_posix() not in {"SKILL.md", "agents/openai.yaml"}:
                     target.parent.mkdir(parents=True, exist_ok=True)
                     copyfile(source, target)
-                z.write(target, (Path(name) / relative).as_posix())
+                add_file(z, target, (Path(name) / relative).as_posix())
 
 
 def build():
@@ -164,13 +175,15 @@ policy:
     # Flatten local references for chat products that can read uploads but not skills.
     standalone_entry = entry.replace("[详细答疑指南](references/mentor-guide.md)", "下文的“详细答疑指南”").replace("[资源索引](references/resources.md)", "下文的“资源索引”")
     standalone_guide = guide.replace("主入口 SKILL.md 的“读取外部资料”", "本文前部的“读取外部资料”")
-    write(ROOT / "dist" / "峰哥嵌入式答疑-通用导入版.md", "# 峰哥嵌入式答疑 · 通用导入版\n\n将本文件上传到支持文件的聊天客户端，或粘贴到自定义助手指令中，并要求本次会话按此答疑。文件不会自行注册成平台技能。下文适用边界优先于详细指南。\n" + standalone_entry + "\n\n## 详细答疑指南\n\n" + standalone_guide + "\n\n## 资源索引\n\n" + resources)
-    files = sorted(p for p in SKILL.rglob("*") if p.is_file())
+    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    write(ROOT / "dist" / "峰哥嵌入式答疑-通用导入版.md", "# 峰哥嵌入式答疑 · 通用导入版\n\n将本文件上传到支持文件的聊天客户端，或粘贴到自定义助手指令中，并要求本次会话按此答疑。文件不会自行注册成平台技能。下文适用边界优先于详细指南。\n" + standalone_entry + "\n\n## 详细答疑指南\n\n" + standalone_guide + "\n\n## 资源索引\n\n" + resources + "\n\n## License\n\n" + license_text)
+    write(SKILL / "LICENSE", license_text)
+    files = [SKILL / relative for relative in PACKAGE_FILES]
     build_variants(header, entry, interface, files)
     archive = ROOT / "dist" / (NAME + ".zip")
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
         for path in files:
-            z.write(path, (Path(NAME) / path.relative_to(SKILL)).as_posix())
+            add_file(z, path, (Path(NAME) / path.relative_to(SKILL)).as_posix())
     # WorkBuddy's submission manifest adds fields beyond the portable spec.
     workbuddy_fields = '''display_name: "峰哥 · 嵌入式单片机答疑"
 display_name_en: "Brother Feng Embedded MCU Mentor"
@@ -186,9 +199,8 @@ author: "峰哥"
         write(wb_root / path.relative_to(SKILL), path.read_text(encoding="utf-8"))
     write(wb_root / "SKILL.md", wb_header + wb_entry)
     with zipfile.ZipFile(ROOT / "dist" / (NAME + "-workbuddy.zip"), "w", zipfile.ZIP_DEFLATED) as z:
-        for path in sorted(wb_root.rglob("*")):
-            if path.is_file():
-                z.write(path, path.relative_to(wb_root).as_posix())
+        for relative in PACKAGE_FILES:
+            add_file(z, wb_root / relative, relative)
     urls = lambda text: set(re.findall(r"https?://[^\s<>`）)\"']+", text))
     combined = "\n".join(p.read_text(encoding="utf-8") for p in files)
     missing = urls(original) - urls(combined)

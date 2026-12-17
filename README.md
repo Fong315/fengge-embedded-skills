@@ -11,6 +11,14 @@
 
 [公开介绍页](https://fong315.github.io/fengge-embedded-skills/) · [逐平台安装指南](https://fong315.github.io/fengge-embedded-skills/installation.html) · [输入与回答示例](https://fong315.github.io/fengge-embedded-skills/examples.html) · [skills.sh 技能页](https://www.skills.sh/fong315/fengge-embedded-skills/wfeng-can-lvgl-ota) · [下载安装包](https://github.com/Fong315/fengge-embedded-skills/releases/latest)
 
+## 从一个能验证的提问开始
+
+> 我的 ESP32 能连上 Wi-Fi，电脑却收不到 MQTT 消息。请每次只让我做一个检查，告诉我预期现象，等我贴出脱敏日志再继续。
+
+For maintainers, this repository builds a portable skill, a WorkBuddy package and a standalone chat import from one Chinese guide. Ten alternate names share the same teaching material. The [validation workflow](https://github.com/Fong315/fengge-embedded-skills/actions/workflows/validate.yml) checks the packages and the documentation on every push to main.
+
+[参与维护 / Contributing](CONTRIBUTING.md) · [反馈问题 / Issues](https://github.com/Fong315/fengge-embedded-skills/issues/new/choose) · [浏览 ESP32 交互实验室](https://fong315.github.io/esp32-micro-lab/)
+
 ## 技能版本
 
 原版 `wfeng-can-lvgl-ota` 和十个命名版本均可单独安装。新版涵盖嵌入式学习、单片机零基础、STM32、ESP32、C 语言与 51、RT-Thread、嵌入式 Linux、项目面试、蓝桥杯和硬件清单等名称，共用同一套答疑流程和资料。
@@ -190,3 +198,9 @@ python scripts/validate_docs.py
 - [WorkBuddy 技能规范](https://open.workbuddy.cn/docs/skill)
 - [豆包独立技能接入指南](https://open.doubao.com/document/doubao-developer-guide/skill-integration-guide)
 - [Skills CLI 安装与搜索](https://github.com/vercel-labs/skills)
+
+## License · 授权范围
+
+[MIT](LICENSE) covers the original scripts, skills and documentation in this repository. Linked courses, third-party materials and trademark rights are excluded.
+
+本仓库原创脚本、技能与文档采用 MIT 许可。外链课程、第三方资料与商标权不在授权范围内。
