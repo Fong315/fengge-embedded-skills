@@ -15,6 +15,8 @@
 
 > 我的 ESP32 能连上 Wi-Fi，电脑却收不到 MQTT 消息。请每次只让我做一个检查，告诉我预期现象，等我贴出脱敏日志再继续。
 
+可以先打开 [MQTT 主题匹配练习器](https://fong315.github.io/mqtt-topic-lab/)，输入订阅 `lab/+/temp` 和发布主题 `lab/esp32/Temp`。找到不一致的层后，改成小写再试。规则匹配通过后，仍需单独检查服务器连接和权限。
+
 For maintainers, this repository builds a portable skill, a WorkBuddy package and a standalone chat import from one Chinese guide. Ten alternate names share the same teaching material. The [validation workflow](https://github.com/Fong315/fengge-embedded-skills/actions/workflows/validate.yml) checks the packages and the documentation on every push to main.
 
 [参与维护 / Contributing](CONTRIBUTING.md) · [反馈问题 / Issues](https://github.com/Fong315/fengge-embedded-skills/issues/new/choose) · [浏览 ESP32 交互实验室](https://fong315.github.io/esp32-micro-lab/)
